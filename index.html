@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>A Little Christmas Gift for You ♡</title>
+  <meta name="description" content="A cute pixel-art interactive Christmas adventure game — A Little Christmas Gift for You ♡" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23182A43'/%3E%3Crect x='3' y='4' width='4' height='4' fill='%23D95D5D'/%3E%3Crect x='9' y='4' width='4' height='4' fill='%23D95D5D'/%3E%3Crect x='2' y='6' width='12' height='4' fill='%23D95D5D'/%3E%3Crect x='4' y='10' width='8' height='2' fill='%23D95D5D'/%3E%3Crect x='6' y='12' width='4' height='2' fill='%23D95D5D'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Noto+Sans+Thai:wght@400;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Falling pixel snowflakes overlay -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Animated string of Christmas lights -->
+  <div class="lights-garland" id="lights-garland" aria-hidden="true"></div>
+
+  <!-- Toast notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar & Progress Indicator -->
+    <header class="top-header">
+      <div class="brand-row">
+        <div class="brand-badge">
+          <span class="pixel-heart" aria-hidden="true">♡</span>
+          <div class="trilingual-inline">
+            <span class="t-en brand-title">A Little Christmas Gift for You</span>
+            <span class="t-sub">Саған кішкентай Рождестволық сыйлық • ของขวัญคริสต์มาสเล็กๆ สำหรับเธอ</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="sound-toggle-btn"
+          class="pixel-btn pixel-btn-sm pixel-btn-ghost"
+          aria-pressed="true"
+          title="Toggle cute 8-bit sounds"
+        >
+          <span id="sound-icon">♪ ON</span>
+        </button>
+      </div>
+
+      <nav class="progress-bar" aria-label="Journey progress">
+        <button type="button" class="progress-step is-active" data-step="1">
+          <span class="step-tag">STEP 1</span>
+          <span class="step-sub">1-ҚАДАМ • ขั้น 1</span>
+        </button>
+        <span class="progress-arrow" aria-hidden="true">→</span>
+        <button type="button" class="progress-step" data-step="2" disabled>
+          <span class="step-tag">STEP 2</span>
+          <span class="step-sub">2-ҚАДАМ • ขั้น 2</span>
+        </button>
+        <span class="progress-arrow" aria-hidden="true">→</span>
+        <button type="button" class="progress-step" data-step="3" disabled>
+          <span class="step-tag">STEP 3</span>
+          <span class="step-sub">3-ҚАДАМ • ขั้น 3</span>
+        </button>
+        <span class="progress-arrow" aria-hidden="true">→</span>
+        <button type="button" class="progress-step" data-step="4" disabled>
+          <span class="step-tag">FINAL GIFT</span>
+          <span class="step-sub">СЫЙЛЫҚ • ของขวัญ</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-stage">
+      <!-- ==================== STEP 1: CHRISTMAS WELCOME ==================== -->
+      <section id="step-1" class="step-panel is-active" aria-labelledby="step1-heading">
+        <div class="village-scene" aria-hidden="true">
+          <div class="sky-stars"></div>
+          <div class="pixel-moon"></div>
+          <div class="pixel-mountains"></div>
+          <div class="village-props">
+            <div class="prop-slot prop-house" id="welcome-house-left"></div>
+            <div class="prop-slot prop-tree" id="welcome-tree"></div>
+            <div class="prop-slot prop-snowman" id="welcome-snowman"></div>
+            <div class="prop-slot prop-present" id="welcome-present-1"></div>
+            <div class="prop-slot prop-present" id="welcome-present-2"></div>
+            <div class="prop-slot prop-house" id="welcome-house-right"></div>
+          </div>
+          <div class="snow-ground"></div>
+        </div>
+
+        <div class="pixel-card welcome-card">
+          <div class="trilingual-block center">
+            <h1 id="step1-heading" class="pixel-heading">Welcome to My Little Christmas World ♡</h1>
+            <p class="t-kk">Кішкентай Рождество әлеміме қош келдің ♡</p>
+            <p class="t-th">ยินดีต้อนรับสู่โลกคริสต์มาสเล็กๆ ของฉันนะ ♡</p>
+          </div>
+
+          <div class="trilingual-block center subhead-block">
+            <p class="t-en lead-text">A little place filled with warmth, wishes, and surprises.</p>
+            <p class="t-kk">Жылулыққа, тілектерге және тосынсыйларға толы кішкентай әлем.</p>
+            <p class="t-th">พื้นที่เล็กๆ ที่เต็มไปด้วยความอบอุ่น คำอวยพร และเซอร์ไพรส์</p>
+          </div>
+
+          <form id="name-form" class="name-form" novalidate>
+            <label for="visitor-name-input" class="trilingual-block center">
+              <span class="t-en label-main">First, what's your name?</span>
+              <span class="t-kk">Алдымен, атың кім?</span>
+              <span class="t-th">ก่อนอื่น เธอชื่ออะไรเอ่ย?</span>
+            </label>
+
+            <div class="input-wrap">
+              <input
+                id="visitor-name-input"
+                name="visitorName"
+                type="text"
+                maxlength="60"
+                autocomplete="given-name"
+                placeholder="Enter your name..."
+                class="pixel-input"
+                required
+              />
+              <div class="input-hint">
+                <span>Атыңды жаз...</span>
+                <span>•</span>
+                <span>พิมพ์ชื่อของเธอได้เลย...</span>
+              </div>
+            </div>
+
+            <div id="name-error" class="inline-error hidden" role="alert">
+              <span class="t-en">Please enter your name first! ♡</span>
+              <span class="t-kk">Алдымен атыңды жазшы! ♡</span>
+              <span class="t-th">กรุณาพิมพ์ชื่อก่อนนะ! ♡</span>
+            </div>
+
+            <button type="submit" id="step1-submit-btn" class="pixel-btn pixel-btn-primary pixel-btn-lg">
+              <span class="btn-en">Let's Go!</span>
+              <span class="btn-sub">Кеттік! • ไปกันเลย!</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== STEP 2: CHRISTMAS OBJECT COLLECTION ==================== -->
+      <section id="step-2" class="step-panel" aria-labelledby="step2-heading" hidden>
+        <div class="pixel-card greeting-banner">
+          <p id="personal-greeting-en" class="t-en greeting-main"></p>
+          <p id="personal-greeting-kk" class="t-kk"></p>
+          <p id="personal-greeting-th" class="t-th"></p>
+        </div>
+
+        <div class="pixel-card">
+          <div class="trilingual-block center">
+            <h2 id="step2-heading" class="pixel-heading">Choose Your Christmas Magic!</h2>
+            <p class="t-kk">Өз Рождество ғажайыбыңды таңда!</p>
+            <p class="t-th">เลือกความมหัศจรรย์คริสต์มาสของเธอสิ!</p>
+          </div>
+
+          <div class="trilingual-block center subhead-block">
+            <p class="t-en lead-text">Pick the little things that bring you happiness.</p>
+            <p class="t-kk">Өзіңе қуаныш сыйлайтын кішкентай нәрселерді таңда.</p>
+            <p class="t-th">เลือกสิ่งเล็กๆ ที่ทำให้เธอมีความสุขนะ</p>
+          </div>
+
+          <div class="selection-status-bar">
+            <div class="selected-counter-pill" id="selected-counter-pill">
+              <span class="t-en">Selected: <strong id="selected-count-num">0</strong></span>
+              <span class="counter-sub">Таңдалды: <span id="selected-count-kk">0</span> • เลือกแล้ว: <span id="selected-count-th">0</span></span>
+            </div>
+          </div>
+
+          <!-- Grid of 10 pixel-art Christmas objects -->
+          <div id="objects-grid" class="objects-grid" role="group" aria-label="Christmas objects"></div>
+
+          <!-- Active blessing box -->
+          <div id="active-blessing-box" class="blessing-box hidden" aria-live="polite">
+            <div class="blessing-header">
+              <span id="blessing-object-title" class="blessing-title"></span>
+            </div>
+            <p id="blessing-en" class="t-en blessing-text"></p>
+            <p id="blessing-kk" class="t-kk"></p>
+            <p id="blessing-th" class="t-th"></p>
+          </div>
+
+          <div id="objects-error" class="inline-error hidden" role="alert">
+            <span class="t-en">Pick at least one Christmas magic item first! ♡</span>
+            <span class="t-kk">Кемінде бір затты таңдашы! ♡</span>
+            <span class="t-th">เลือกอย่างน้อย 1 อย่างก่อนน้า! ♡</span>
+          </div>
+
+          <div class="step-actions">
+            <button type="button" id="step2-back-btn" class="pixel-btn pixel-btn-secondary">
+              <span class="btn-en">← Back</span>
+              <span class="btn-sub">Артқа • ย้อนกลับ</span>
+            </button>
+            <button type="button" id="step2-next-btn" class="pixel-btn pixel-btn-primary">
+              <span class="btn-en">I've Made My Choices ♡</span>
+              <span class="btn-sub">Таңдауым дайын ♡ • ฉันเลือกเสร็จแล้ว ♡</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== STEP 3: DRAW YOUR CHRISTMAS MEMORY ==================== -->
+      <section id="step-3" class="step-panel" aria-labelledby="step3-heading" hidden>
+        <!-- Re-display chosen objects from Step 2 -->
+        <div class="pixel-card chosen-strip-card">
+          <div class="chosen-strip-label">
+            <span class="t-en">Your Chosen Christmas Magic:</span>
+            <span class="t-kk-inline">Таңдаған ғажайыптарың:</span>
+            <span class="t-th-inline">ความมหัศจรรย์ที่เธอเลือก:</span>
+          </div>
+          <div id="step3-chosen-chips" class="chosen-chips"></div>
+        </div>
+
+        <div class="pixel-card drawing-studio-card">
+          <div class="trilingual-block center">
+            <h2 id="step3-heading" class="pixel-heading">Draw Something for Christmas!</h2>
+            <p class="t-kk">Рождествоға арнап сурет сал!</p>
+            <p class="t-th">วาดอะไรสักอย่างให้คริสต์มาสกัน!</p>
+          </div>
+
+          <div class="trilingual-block center subhead-block">
+            <p class="t-en lead-text">A little drawing made by you is the best gift.</p>
+            <p class="t-kk">Өзің салған кішкентай сурет — ең жақсы сыйлық.</p>
+            <p class="t-th">รูปวาดเล็กๆ จากฝีมือเธอคือของขวัญที่ดีที่สุดเลย</p>
+          </div>
+
+          <div class="studio-layout">
+            <!-- Toolbar -->
+            <div class="studio-toolbar">
+              <div class="tool-group">
+                <div class="tool-group-title">
+                  <span>Tools</span>
+                  <small>Құралдар • เครื่องมือ</small>
+                </div>
+                <div class="tool-btn-row">
+                  <button type="button" id="tool-pencil" class="tool-btn is-selected" data-tool="pencil">
+                    <span>✎ Pencil</span>
+                    <small>Қарындаш • ดินสอ</small>
+                  </button>
+                  <button type="button" id="tool-eraser" class="tool-btn" data-tool="eraser">
+                    <span>⌫ Eraser</span>
+                    <small>Өшіргіш • ยางลบ</small>
+                  </button>
+                </div>
+              </div>
+
+              <div class="tool-group">
+                <div class="tool-group-title">
+                  <span>Colors</span>
+                  <small>Түстер • สี</small>
+                </div>
+                <div id="color-palette" class="color-palette"></div>
+                <label class="custom-color-row" for="custom-color-picker">
+                  <span>Custom Color <small>(Өз түсің • เลือกสีเอง)</small></span>
+                  <input type="color" id="custom-color-picker" value="#D95D5D" aria-label="Custom color picker" />
+                </label>
+              </div>
+
+              <div class="tool-group">
+                <div class="tool-group-title">
+                  <span>Brush Size</span>
+                  <small>Қалыңдығы • ขนาดพู่กัน</small>
+                </div>
+                <div id="brush-sizes" class="brush-size-row">
+                  <button type="button" class="size-btn" data-size="4">S (4px)</button>
+                  <button type="button" class="size-btn is-selected" data-size="8">M (8px)</button>
+                  <button type="button" class="size-btn" data-size="14">L (14px)</button>
+                  <button type="button" class="size-btn" data-size="22">XL (22px)</button>
+                </div>
+              </div>
+
+              <div class="tool-group">
+                <div class="tool-group-title">
+                  <span>Background</span>
+                  <small>Фон • พื้นหลัง</small>
+                </div>
+                <div class="tool-btn-row">
+                  <button type="button" id="bg-cream-btn" class="tool-btn is-selected" data-bg="cream">
+                    <span>Cream</span>
+                    <small>Крем • ครีม</small>
+                  </button>
+                  <button type="button" id="bg-transparent-btn" class="tool-btn" data-bg="transparent">
+                    <span>Transparent</span>
+                    <small>Мөлдір • โปร่งใส</small>
+                  </button>
+                </div>
+              </div>
+
+              <div class="tool-group">
+                <div class="tool-group-title">
+                  <span>History</span>
+                  <small>Тарих • ประวัติ</small>
+                </div>
+                <div class="tool-btn-row">
+                  <button type="button" id="undo-btn" class="tool-btn" disabled>
+                    <span>↶ Undo</span>
+                    <small>Артқа • ย้อน</small>
+                  </button>
+                  <button type="button" id="redo-btn" class="tool-btn" disabled>
+                    <span>↷ Redo</span>
+                    <small>Алға • ซ้ำ</small>
+                  </button>
+                  <button type="button" id="clear-canvas-btn" class="tool-btn tool-btn-danger">
+                    <span>✕ Clear</span>
+                    <small>Тазалау • ล้าง</small>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Square Drawing Canvas -->
+            <div class="canvas-column">
+              <div id="canvas-frame" class="canvas-frame is-cream">
+                <canvas
+                  id="draw-canvas"
+                  width="500"
+                  height="500"
+                  aria-label="Christmas drawing canvas"
+                ></canvas>
+              </div>
+              <p class="canvas-tip">
+                <span>Draw with mouse or finger!</span>
+                <span>• Саусақпен немесе тінтуірмен сал • วาดด้วยเมาส์หรือนิ้วได้เลย</span>
+              </p>
+            </div>
+
+            <!-- Live Preview & Save Status -->
+            <div class="preview-column">
+              <div class="preview-box">
+                <div class="tool-group-title">
+                  <span>Live Preview</span>
+                  <small>Алдын ала • ตัวอย่างภาพ</small>
+                </div>
+                <div class="preview-frame is-cream" id="preview-frame">
+                  <canvas id="preview-canvas" width="160" height="160" aria-label="Artwork live preview"></canvas>
+                </div>
+              </div>
+
+              <button type="button" id="save-drawing-btn" class="pixel-btn pixel-btn-gold full-width">
+                <span class="btn-en">Save Drawing (PNG)</span>
+                <span class="btn-sub">Суретті сақтау • บันทึกรูปวาด</span>
+              </button>
+
+              <div id="drawing-save-status" class="save-status-box status-idle" aria-live="polite">
+                <span class="status-dot"></span>
+                <div class="status-copy">
+                  <p class="t-en" id="save-status-en">Not uploaded yet. Draw and click Save!</p>
+                  <p class="t-kk" id="save-status-kk">Әлі сақталмады. Сурет салып, Сақтау бас!</p>
+                  <p class="t-th" id="save-status-th">ยังไม่ได้อัปโหลด วาดแล้วกดบันทึกเลย!</p>
+                </div>
+              </div>
+
+              <div id="saved-drive-link-wrap" class="saved-link-wrap hidden">
+                <a id="saved-drive-link" href="#" target="_blank" rel="noopener noreferrer" class="drive-link">
+                  View Saved PNG on Google Drive ↗
+                </a>
+              </div>
+
+              <button type="button" id="retry-save-btn" class="pixel-btn pixel-btn-secondary full-width hidden">
+                <span class="btn-en">↻ Retry Upload</span>
+                <span class="btn-sub">Қайта көру • ลองอัปโหลดอีกครั้ง</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Empty drawing confirmation modal/panel -->
+          <div id="empty-canvas-confirm" class="empty-confirm-box hidden" role="alert">
+            <p class="t-en">You haven't drawn anything yet! Draw a cute doodle or confirm to continue with a blank canvas.</p>
+            <p class="t-kk">Әлі сурет салмадың ғой! Сурет сал немесе бос күйінде жалғастыруды раста.</p>
+            <p class="t-th">เธอยังไม่ได้วาดรูปเลยน้า! ลองวาดสักหน่อย หรือกดยืนยันถ้าจะใช้ภาพว่างนะ</p>
+            <label class="confirm-check-label">
+              <input type="checkbox" id="confirm-empty-checkbox" />
+              <span>Yes, continue with an empty drawing (Иә / ยืนยันใช้ภาพว่าง)</span>
+            </label>
+          </div>
+
+          <div class="step-actions">
+            <button type="button" id="step3-back-btn" class="pixel-btn pixel-btn-secondary">
+              <span class="btn-en">← Back</span>
+              <span class="btn-sub">Артқа • ย้อนกลับ</span>
+            </button>
+            <button type="button" id="step3-next-btn" class="pixel-btn pixel-btn-primary">
+              <span class="btn-en">My Little Artwork is Ready ♡</span>
+              <span class="btn-sub">Суретім дайын ♡ • ผลงานเล็กๆ ของฉันพร้อมแล้ว ♡</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== STEP 4: YOUR CHRISTMAS GIFT TRANSITION ==================== -->
+      <section id="step-4" class="step-panel" aria-labelledby="step4-heading" hidden>
+        <div class="pixel-card transition-card">
+          <div class="sparkle-orbit" aria-hidden="true">
+            <span class="sparkle-dot">✦</span>
+            <span class="sparkle-dot">✧</span>
+            <span class="sparkle-dot">★</span>
+            <span class="sparkle-dot">✦</span>
+          </div>
+
+          <div id="transition-gift-preview" class="transition-gift-icon" aria-hidden="true"></div>
+
+          <div class="trilingual-block center">
+            <h2 id="step4-heading" class="pixel-heading">Something special is waiting for you...</h2>
+            <p class="t-kk large-sub">Дайынсың ба? ♡</p>
+            <p class="t-th large-sub">พร้อมรับของขวัญหรือยังเอ่ย? ♡</p>
+          </div>
+
+          <div id="step4-summary-badges" class="summary-badges"></div>
+
+          <div class="step-actions center-actions">
+            <button type="button" id="step4-back-btn" class="pixel-btn pixel-btn-secondary">
+              <span class="btn-en">← Back to Drawing</span>
+              <span class="btn-sub">Артқа • กลับไปวาด</span>
+            </button>
+            <button type="button" id="open-final-scene-btn" class="pixel-btn pixel-btn-gold pixel-btn-lg pulse-cta">
+              <span class="btn-en">Open My Christmas Gift!</span>
+              <span class="btn-sub">Сыйлығымды ашу! • เปิดของขวัญคริสต์มาสเลย!</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== FINAL SCENE: CARTOON'S CHRISTMAS GIFT ==================== -->
+      <section id="step-5" class="step-panel" aria-labelledby="final-greeting-en" hidden>
+        <div class="final-stage">
+          <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+          <!-- Night village & large Christmas tree backdrop -->
+          <div class="final-backdrop" aria-hidden="true">
+            <div class="sky-stars"></div>
+            <div class="pixel-moon"></div>
+            <div class="final-tree-wrap" id="final-tree-slot"></div>
+            <div class="final-house-left" id="final-house-slot"></div>
+            <div class="final-snowman-right" id="final-snowman-slot"></div>
+            <div class="final-decor-present-1" id="final-decor-p1"></div>
+            <div class="final-decor-present-2" id="final-decor-p2"></div>
+            <div class="snow-ground"></div>
+          </div>
+
+          <!-- Cartoon Character Stage -->
+          <div class="cartoon-stage" id="cartoon-stage">
+            <div class="character-sparkles" aria-hidden="true">
+              <span>✦</span><span>♡</span><span>✧</span>
+            </div>
+            <div id="cartoon-sprite-slot" class="cartoon-sprite-slot"></div>
+            <div class="character-nametag">Cartoon ♡</div>
+          </div>
+
+          <!-- Greeting & Interactive Gift Box -->
+          <div class="final-content-card pixel-card">
+            <div class="trilingual-block center">
+              <h2 id="final-greeting-en" class="pixel-heading final-heading">Merry Christmas! ♡</h2>
+              <p id="final-greeting-kk" class="t-kk large-sub"></p>
+              <p id="final-greeting-th" class="t-th large-sub"></p>
+            </div>
+
+            <!-- Interactive Giant Wrapped Present -->
+            <div class="giant-gift-zone" id="giant-gift-zone">
+              <button
+                type="button"
+                id="giant-gift-btn"
+                class="giant-gift-btn"
+                aria-label="Open Christmas present from Cartoon"
+              >
+                <div id="giant-gift-sprite" class="giant-gift-sprite"></div>
+                <span class="gift-tap-label">
+                  <span class="t-en">Tap the gift to open it! ♡</span>
+                  <span class="t-kk">Ашу үшін сыйлықты бас! ♡</span>
+                  <span class="t-th">แตะที่กล่องของขวัญเพื่อเปิดเลย! ♡</span>
+                </span>
+              </button>
+            </div>
+
+            <!-- Revealed Letter & Blessing (visible after opening present) -->
+            <div id="revealed-gift-content" class="revealed-gift-content hidden">
+              <div class="blessing-ribbon">
+                <span class="t-en">✦ Your Christmas Blessing Unlocked! ✦</span>
+                <span class="t-kk">Рождестволық батаң ашылды!</span>
+                <span class="t-th">ปลดล็อกคำอวยพรคริสต์มาสแล้ว!</span>
+              </div>
+
+              <div class="cartoon-letter">
+                <p class="t-en letter-p">I made this little Christmas world just for you.</p>
+                <p class="t-en letter-p">I hope your days are filled with happiness, your heart stays warm, and beautiful things find their way to you.</p>
+                <p class="t-en letter-p">Thank you for being here.</p>
+                <p class="t-en letter-p">Here's a little gift from me to you. ♡</p>
+
+                <div class="letter-translations">
+                  <p class="t-kk">
+                    Бұл кішкентай Рождество әлемін тек сен үшін жасадым. Күндерің бақытқа, жүрегің жылулыққа толы болсын, өзіңе әдемі нәрселер келе берсін. Мұнда болғаныңа рақмет. Менен саған кішкентай сыйлық ♡
+                  </p>
+                  <p class="t-th">
+                    ฉันสร้างโลกคริสต์มาสเล็กๆ นี้ขึ้นมาเพื่อเธอเลยนะ ขอให้ทุกวันของเธอเต็มไปด้วยความสุข หัวใจอบอุ่น และเจอแต่สิ่งดีๆ ขอบคุณที่มาอยู่ตรงนี้นะ นี่คือของขวัญเล็กๆ จากฉันถึงเธอ ♡
+                  </p>
+                </div>
+              </div>
+
+              <!-- Keepsake: Visitor's selected magic & artwork -->
+              <div class="keepsake-grid">
+                <div class="keepsake-box">
+                  <h3>Your Christmas Magic ♡</h3>
+                  <div id="final-objects-list" class="final-objects-list"></div>
+                </div>
+                <div class="keepsake-box">
+                  <h3>Your Christmas Drawing ♡</h3>
+                  <div id="final-drawing-wrap" class="final-drawing-wrap"></div>
+                </div>
+              </div>
+
+              <div class="final-closing">
+                <p class="t-en closing-main">With love, from Cartoon ♡</p>
+                <p class="t-kk">Сүйіспеншілікпен, Cartoon ♡</p>
+                <p class="t-th">ด้วยรัก จากการ์ตูน ♡</p>
+              </div>
+
+              <div class="step-actions center-actions">
+                <button type="button" id="replay-btn" class="pixel-btn pixel-btn-primary">
+                  <span class="btn-en">↻ Experience Christmas Again</span>
+                  <span class="btn-sub">Қайтадан көру • เล่นอีกครั้ง</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="art.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
